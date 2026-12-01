@@ -315,6 +315,25 @@ function buildSetupSQL(email) {
 -- Supabase Dashboard → SQL Editor → New query → Paste → Run
 -- =====================================================================
 
+-- ===== 0. Verified Admin Helper Function (Checks auth.users.email_confirmed_at directly) =====
+create or replace function public.is_verified_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select exists (
+    select 1
+    from auth.users u
+    where u.id = auth.uid()
+      and lower(u.email) = lower('${safeEmail}')
+      and u.email_confirmed_at is not null
+  );
+$$;
+revoke all on function public.is_verified_admin() from public;
+grant execute on function public.is_verified_admin() to authenticated;
+
 -- ===== 1. Website settings (public read of 'main' only, admin-only write) =====
 create table if not exists public.site_settings (
   id text primary key,
@@ -335,14 +354,8 @@ create policy "Public can read settings" on public.site_settings
 drop policy if exists "Admin can write settings" on public.site_settings;
 create policy "Admin can write settings" on public.site_settings
   for all to authenticated
-  using (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  )
-  with check (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (public.is_verified_admin())
+  with check (public.is_verified_admin());
 
 -- ===== 2. Contact form messages (insert-only for anon, strictly admin-only read/update/delete) =====
 create table if not exists public.contact_messages (
@@ -390,30 +403,18 @@ create policy "Allow anonymous inserts" on public.contact_messages
 drop policy if exists "Admin can read messages" on public.contact_messages;
 create policy "Admin can read messages" on public.contact_messages
   for select to authenticated
-  using (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (public.is_verified_admin());
 
 drop policy if exists "Admin can update messages" on public.contact_messages;
 create policy "Admin can update messages" on public.contact_messages
   for update to authenticated
-  using (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  )
-  with check (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (public.is_verified_admin())
+  with check (public.is_verified_admin());
 
 drop policy if exists "Admin can delete messages" on public.contact_messages;
 create policy "Admin can delete messages" on public.contact_messages
   for delete to authenticated
-  using (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (public.is_verified_admin());
 
 -- ===== 3. Social media tokens (PRIVATE — strictly verified admin only, zero anon access) =====
 create table if not exists public.social_secrets (
@@ -429,14 +430,8 @@ grant select, insert, update, delete on public.social_secrets to authenticated;
 drop policy if exists "Admin manages social secrets" on public.social_secrets;
 create policy "Admin manages social secrets" on public.social_secrets
   for all to authenticated
-  using (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  )
-  with check (
-    lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (public.is_verified_admin())
+  with check (public.is_verified_admin());
 
 -- ===== 4. Social feed cache (Edge Function service role ONLY) =====
 create table if not exists public.social_cache (
@@ -467,34 +462,18 @@ create policy "Public read portfolio files" on storage.objects
 drop policy if exists "Admin upload portfolio files" on storage.objects;
 create policy "Admin upload portfolio files" on storage.objects
   for insert to authenticated
-  with check (
-    bucket_id = 'portfolio'
-    and lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  with check (bucket_id = 'portfolio' and public.is_verified_admin());
 
 drop policy if exists "Admin update portfolio files" on storage.objects;
 create policy "Admin update portfolio files" on storage.objects
   for update to authenticated
-  using (
-    bucket_id = 'portfolio'
-    and lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  )
-  with check (
-    bucket_id = 'portfolio'
-    and lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );
+  using (bucket_id = 'portfolio' and public.is_verified_admin())
+  with check (bucket_id = 'portfolio' and public.is_verified_admin());
 
 drop policy if exists "Admin delete portfolio files" on storage.objects;
 create policy "Admin delete portfolio files" on storage.objects
   for delete to authenticated
-  using (
-    bucket_id = 'portfolio'
-    and lower(auth.jwt() ->> 'email') = lower('${safeEmail}')
-    and coalesce((auth.jwt() ->> 'email_verified')::boolean, false) = true
-  );`;
+  using (bucket_id = 'portfolio' and public.is_verified_admin());`;
 }
 
 function buildFeedFnCode(email) {
