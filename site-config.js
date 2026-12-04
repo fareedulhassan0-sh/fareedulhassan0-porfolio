@@ -161,6 +161,18 @@ const DEFAULTS = {
     preloader: true,
     scrollProgress: true
   },
+  icons: {
+    size: 'compact',          // 'compact' | 'normal' | 'large'
+    badgePosition: 'below',   // 'below' | 'bottom-corners' | 'hidden'
+    showYearsBadge: true,
+    showFloatBadge: true,
+    heroBadgeIcon: 'fa-solid fa-circle',
+    yearsIcon: 'fa-solid fa-briefcase',
+    floatIcon: 'fa-solid fa-award',
+    emailIcon: 'fa-solid fa-envelope',
+    phoneIcon: 'fa-solid fa-phone',
+    locationIcon: 'fa-solid fa-location-dot'
+  },
   nav: { cta: 'Book a Consultation' },
   profile: {
     firstName: 'Syed Fareed',
