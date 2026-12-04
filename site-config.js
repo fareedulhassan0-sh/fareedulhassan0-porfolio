@@ -161,17 +161,22 @@ const DEFAULTS = {
     preloader: true,
     scrollProgress: true
   },
-  icons: {
-    size: 'compact',          // 'compact' | 'normal' | 'large'
-    badgePosition: 'below',   // 'below' | 'bottom-corners' | 'hidden'
+  visuals: {
+    iconTheme: 'match',         // 'match' | 'solid' | 'soft' | 'outline' | 'dark-pill' | 'mono' | 'custom'
+    iconFg: '',
+    iconBg: '',
+    iconSize: 'medium',         // 'small' | 'medium' | 'large'
+    graphicScale: 100,          // 80..125 (%)
+    customBoxColors: false,
+    boxBg: '',
+    boxBorder: '',
+    portraitSize: 'medium',     // 'small' | 'medium' | 'large'
+    belowPortraitSize: 'small', // 'small' | 'medium' | 'large'
     showYearsBadge: true,
     showFloatBadge: true,
-    heroBadgeIcon: 'fa-solid fa-circle',
-    yearsIcon: 'fa-solid fa-briefcase',
-    floatIcon: 'fa-solid fa-award',
-    emailIcon: 'fa-solid fa-envelope',
-    phoneIcon: 'fa-solid fa-phone',
-    locationIcon: 'fa-solid fa-location-dot'
+    headingScale: 100,          // 80..125 (%)
+    bodyScale: 100,             // 85..120 (%)
+    smallTextScale: 100         // 85..120 (%)
   },
   nav: { cta: 'Book a Consultation' },
   profile: {
