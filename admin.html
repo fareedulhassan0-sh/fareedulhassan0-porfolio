@@ -212,11 +212,6 @@
     .pb-nav{width:170px!important;padding:7px 10px!important;font-size:12.5px!important}
     .pb-row .li-actions{min-width:190px;width:auto;justify-content:flex-end;align-items:center;gap:6px}
     .pb-row.hid .pb-name b{text-decoration:line-through;color:var(--mu)}
-    .ic-group{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;margin-bottom:14px}
-    .ic-group:last-child{margin-bottom:0}
-    .ic-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-    .ic-group-head b{font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
-    .ic-group-head b i{color:var(--a)}
     .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
     .tpl{padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:left;transition:.2s}
     .tpl:hover{border-color:var(--a);transform:translateY(-2px)}
@@ -716,7 +711,7 @@ function ensureNewDefaults() {
   if (!cfg.animations) cfg.animations = {};
   if (!cfg.profile) cfg.profile = {};
   if (!cfg.profile.timezone) cfg.profile.timezone = 'Asia/Karachi';
-  cfg.icons = merge(clone(DEFAULTS.icons || {}), cfg.icons || {});
+  cfg.visuals = merge(clone(DEFAULTS.visuals || {}), cfg.visuals || {});
 }
 
 /* =========================================================
@@ -1065,7 +1060,7 @@ const PAGES = [
   { id: 'theme', i: 'fa-palette', l: 'Themes & Colors' },
   { id: 'animations', i: 'fa-wand-magic-sparkles', l: 'Motion & Speed' },
   { id: 'socials', i: 'fa-share-nodes', l: 'Social Media' },
-  { id: 'icons', i: 'fa-icons', l: 'Icons & Sections' },
+  { id: 'icons', i: 'fa-sliders', l: 'Icons & Sizes' },
   { g: 'System' },
   { id: 'settings', i: 'fa-sliders', l: 'Contact & SEO' },
   { id: 'backup', i: 'fa-box-archive', l: 'Backup & Restore' },
@@ -1317,75 +1312,60 @@ const VIEWS = {
 
   icons() {
     ensureNewDefaults();
-    const iconGroup = (title, groupIcon, secId, arrPath, labelFn) => {
-      const arr = getPath(cfg, arrPath) || [];
-      if (!arr.length) return '';
-      return `<div class="ic-group">
-        <div class="ic-group-head">
-          <b><i class="fa-solid ${groupIcon}"></i> ${esc(title)} (${arr.length})</b>
-          <button class="btn sm" data-act="edit-sec" data-id="${esc(secId)}"><i class="fa-solid fa-pen"></i> Edit Section</button>
+    const v = cfg.visuals;
+    const iconThemes = [
+      { k: 'match',     name: 'Match Site Theme', desc: 'Default site accent & soft tint', fg: cfg.theme.primary, bg: 'rgba(59,130,246,.16)', bd: 'transparent' },
+      { k: 'solid',     name: 'Solid Fill',       desc: 'Primary fill, crisp contrast icon', fg: '#ffffff', bg: cfg.theme.primary, bd: cfg.theme.primary },
+      { k: 'soft',      name: 'Soft Tinted',      desc: 'Subtle tinted pill & accent icon', fg: cfg.theme.primary, bg: 'rgba(59,130,246,.12)', bd: 'rgba(59,130,246,.32)' },
+      { k: 'outline',   name: 'Clean Outline',    desc: 'Transparent fill, crisp accent border', fg: cfg.theme.primary, bg: 'transparent', bd: cfg.theme.primary },
+      { k: 'dark-pill', name: 'Dark Slate',       desc: 'Matte dark pill, bright accent icon', fg: cfg.theme.primary, bg: '#161922', bd: '#2a3142' },
+      { k: 'mono',      name: 'Monochrome',       desc: 'Crisp high-contrast neutral', fg: '#f8fafc', bg: '#262b36', bd: '#3f4759' },
+      { k: 'custom',    name: 'Custom Colors',    desc: 'Use custom front & background hex', fg: v.iconFg || cfg.theme.primary, bg: v.iconBg || '#151924', bd: v.iconFg || cfg.theme.primary }
+    ];
+    const themeCards = `<div class="presets" style="margin-bottom:14px">${iconThemes.map(it => `
+      <button type="button" class="preset ${v.iconTheme === it.k ? 'on' : ''}" data-act="icon-theme" data-k="${it.k}">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <span style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:${esc(it.bg)};color:${esc(it.fg)};border:1.5px solid ${esc(it.bd)}"><i class="fa-solid fa-star"></i></span>
+          <span>${esc(it.name)}</span>
         </div>
-        <div class="grid2">${arr.map((it, i) => {
-          const at = `data-a="${arrPath}" data-i="${i}" data-k="icon"`;
-          return wrap({ l: labelFn(it, i), t: 'icon' }, input(at, { t: 'icon' }, it.icon || ''), at, it.icon || '');
-        }).join('')}</div>
-      </div>`;
-    };
+        <small>${esc(it.desc)}</small>
+      </button>`).join('')}</div>`;
 
-    const customIconGroups = (cfg.customSections || []).map((cs, ci) => {
-      if (!['achievements', 'timeline'].includes(cs.type)) return '';
-      return iconGroup(`Custom · ${csName(cs)}`, (CS_TYPES[cs.type] || CS_TYPES.achievements).icon, cs.id, `customSections.${ci}.items`, (it, i) => it.title || `Item ${i + 1}`);
-    }).join('');
-
-    const ids = orderList(cfg);
-    const secRow = (id, i) => {
-      const ci = csIndex(id), cs = ci >= 0 ? cfg.customSections[ci] : null;
-      const name = cs ? csName(cs) : SECTION_LABELS[id];
-      const typeLabel = cs ? 'Custom · ' + (CS_TYPES[cs.type] || CS_TYPES.cards).name : 'Built-in section';
-      const showPath = cs ? `customSections.${ci}.show` : `sections.${id}.show`;
-      const visible = getPath(cfg, showPath) !== false;
-      return `<div class="pb-row ${cs ? 'custom' : ''} ${visible ? '' : 'hid'}">
-        <span class="li-num">${i + 1}</span>
-        <span class="pb-ic"><i class="fa-solid ${cs ? (CS_TYPES[cs.type] || CS_TYPES.cards).icon : BUILTIN_ICONS[id]}"></i></span>
-        <div class="pb-name"><b>${esc(name)}</b><small>${typeLabel}</small></div>
-        <input type="checkbox" class="tgl" title="Show / hide section" data-p="${showPath}" data-t="toggle" data-rr="1" ${visible ? 'checked' : ''}>
-        <span class="li-actions">
-          <button class="btn icon sm" title="Move up" data-act="ord" data-dir="-1" data-id="${id}" ${i === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
-          <button class="btn icon sm" title="Move down" data-act="ord" data-dir="1" data-id="${id}" ${i === ids.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
-          <button class="btn sm" title="Edit section" data-act="edit-sec" data-id="${id}"><i class="fa-solid fa-pen"></i> Edit</button>
-        </span></div>`;
-    };
-
-    return `<div class="note info"><i class="fa-solid fa-icons"></i> Control portrait badge placement, global icon scale, every icon across your site, and section order — all live-synced with Preview & Publish.</div>` +
-      panel('Portrait Badges & Global Icon Size', 'fa-sliders', 'Applies cleanly across portrait-badge templates without altering Gold Noir, Cyber Wave, or Crimson Poster',
+    return panel('Icons Theme, Colors & Size', 'fa-icons',
+        'Applies ONLY to ALL icons across every section (Phone, WhatsApp, Email, Location, Stats, Services, Experience, Education/Certs, Highlights, Social Pills, Floating Dock & Portrait Badges) — does not alter page background or text.',
+        themeCards +
         fields([
-          { p: 'icons.showYearsBadge', l: 'Show "Years of Experience" badge', t: 'toggle' },
-          { p: 'icons.showFloatBadge', l: 'Show "Degree / Float" badge', t: 'toggle' },
-          { p: 'icons.badgePosition', l: 'Portrait Badge Position', t: 'select', opts: [['below', 'Below Portrait — Zero Face Overlap'], ['bottom-corners', 'Bottom Edge'], ['hidden', 'Hide Both']] },
-          { p: 'icons.size', l: 'Global Icon & Badge Size', t: 'select', opts: [['compact', 'Compact — Recommended'], ['normal', 'Normal'], ['large', 'Large']] },
-          { p: 'icons.heroBadgeIcon', l: 'Hero Status Badge icon', t: 'icon' },
-          { p: 'icons.yearsIcon', l: 'Experience Badge icon', t: 'icon' },
-          { p: 'icons.floatIcon', l: 'Degree / Float Badge icon', t: 'icon' },
-          { p: 'icons.emailIcon', l: 'Email icon', t: 'icon' },
-          { p: 'icons.phoneIcon', l: 'Phone icon', t: 'icon' },
-          { p: 'icons.locationIcon', l: 'Location icon', t: 'icon' }
+          { p: 'visuals.iconFg', l: 'Icon Front Color (auto-selects Custom)', t: 'color' },
+          { p: 'visuals.iconBg', l: 'Icon Background Color (auto-selects Custom)', t: 'color' },
+          { p: 'visuals.iconSize', l: 'Icon Size', t: 'select', opts: [['small', 'Small'], ['medium', 'Medium (Default)'], ['large', 'Large']] },
+          { p: 'visuals.graphicScale', l: 'Section Graphics & Icon Points Scale', t: 'range', min: 80, max: 125, step: 5, unit: '%' }
         ])) +
-      panel('All Website Icons Editor', 'fa-icons', 'Centralized icon manager grouped by section — pick any Font Awesome icon class with live preview',
-        iconGroup('Stats Icons', 'fa-chart-simple', 'stats', 'stats', (x, i) => x.label || `Stat ${i + 1}`) +
-        iconGroup('Services Icons', 'fa-briefcase', 'services', 'services', (x, i) => x.title || `Service ${i + 1}`) +
-        iconGroup('Experience Icons', 'fa-timeline', 'experience', 'experience', (x, i) => x.role || `Role ${i + 1}`) +
-        iconGroup('Certifications Icons', 'fa-certificate', 'education', 'certifications', (x, i) => x.title || `Certification ${i + 1}`) +
-        iconGroup('Highlights Icons', 'fa-star', 'highlights', 'highlights', (x, i) => x.title || `Highlight ${i + 1}`) +
-        customIconGroups) +
-      panel('Section Order & Direct Edit Manager', 'fa-layer-group', 'Reorder sections, toggle visibility, or jump straight into editing any section',
-        `<div class="pb-row fixed">
-          <span class="li-num"><i class="fa-solid fa-lock" style="font-size:10px"></i></span>
-          <span class="pb-ic"><i class="fa-solid fa-house"></i></span>
-          <div class="pb-name"><b>Hero</b><small>Always first</small></div>
-          <input type="checkbox" class="tgl" title="Show / hide Hero" data-p="sections.hero.show" data-t="toggle" data-rr="1" ${cfg.sections.hero.show !== false ? 'checked' : ''}>
-          <span class="li-actions"><button class="btn sm" data-act="edit-sec" data-id="hero"><i class="fa-solid fa-pen"></i> Edit</button></span>
-        </div>` +
-        ids.map(secRow).join(''));
+      panel('Section Boxes & Cards Color', 'fa-square',
+        'Override background and border color of boxes/cards inside sections independently from the page background.',
+        fields([
+          { p: 'visuals.customBoxColors', l: 'Use Custom Color for Section Boxes', t: 'toggle', full: true, rr: true },
+          ...(v.customBoxColors ? [
+            { p: 'visuals.boxBg', l: 'Box / Card Background Color', t: 'color' },
+            { p: 'visuals.boxBorder', l: 'Box / Card Border Color', t: 'color' }
+          ] : [])
+        ]) +
+        `<div class="btn-row" style="margin-top:12px"><button type="button" class="btn sm" data-act="reset-boxes"><i class="fa-solid fa-rotate-left"></i> Reset Boxes to Theme Default</button></div>`) +
+      panel('Portrait Picture & Below-Picture Size', 'fa-image-portrait',
+        'Adjust your profile photo size and the pills placed neatly below the portrait (zero face overlap).',
+        fields([
+          { p: 'visuals.portraitSize', l: 'Profile Picture Size', t: 'select', opts: [['small', 'Small'], ['medium', 'Medium (Default)'], ['large', 'Large']] },
+          { p: 'visuals.belowPortraitSize', l: 'Below-Picture Badges Size', t: 'select', opts: [['small', 'Small (Recommended)'], ['medium', 'Medium'], ['large', 'Large']] },
+          { p: 'visuals.showYearsBadge', l: 'Show Years of Experience Badge', t: 'toggle' },
+          { p: 'visuals.showFloatBadge', l: 'Show Degree / Float Badge', t: 'toggle' }
+        ])) +
+      panel('Writing / Text Size Controls', 'fa-text-height',
+        'Fine-tune typography scale proportionally across headings, body copy, and small labels.',
+        fields([
+          { p: 'visuals.headingScale', l: 'Headings & Titles Size', t: 'range', min: 80, max: 125, step: 5, unit: '%' },
+          { p: 'visuals.bodyScale', l: 'Body & Paragraph Writing Size', t: 'range', min: 85, max: 120, step: 5, unit: '%' },
+          { p: 'visuals.smallTextScale', l: 'Small Labels, Chips & Subtext Size', t: 'range', min: 85, max: 120, step: 5, unit: '%', full: true }
+        ]) +
+        `<div class="btn-row" style="margin-top:14px"><button type="button" class="btn sm" data-act="reset-sizes"><i class="fa-solid fa-rotate-left"></i> Reset All Sizes to Default</button></div>`);
   },
 
   theme() {
@@ -1628,6 +1608,10 @@ function onEdit(e) {
       cfg.theme.customColors = true;
       document.querySelectorAll('.preset.on').forEach(p => p.classList.remove('on'));
     }
+    if ((el.dataset.p === 'visuals.iconFg' || el.dataset.p === 'visuals.iconBg') && ['color', 'colortext'].includes(t)) {
+      cfg.visuals.iconTheme = 'custom';
+      document.querySelectorAll('[data-act="icon-theme"]').forEach(p => p.classList.toggle('on', p.dataset.k === 'custom'));
+    }
     if (t === 'color' || t === 'colortext') document.querySelectorAll(`[data-p="${el.dataset.p}"]`).forEach(o => { if (o !== el) o.value = val; });
   }
   if (t === 'range') el.nextElementSibling.textContent = el.value + (el.dataset.unit || '');
@@ -1670,6 +1654,23 @@ $('#content').addEventListener('click', e => {
     Object.assign(cfg.theme, { primary: p.primary, secondary: p.secondary, bg: p.bg, bg2: p.bg2, card: p.card, text: p.text, muted: p.muted, preset: b.dataset.k, customColors: false });
     markDirty(); go('theme');
     toast(`Theme switched to "${p.name}"`);
+    return;
+  }
+  if (act === 'icon-theme') {
+    cfg.visuals.iconTheme = b.dataset.k;
+    markDirty(); go('icons');
+    return;
+  }
+  if (act === 'reset-boxes') {
+    Object.assign(cfg.visuals, { customBoxColors: false, boxBg: '', boxBorder: '' });
+    markDirty(); go('icons');
+    toast('Section boxes reset to active theme');
+    return;
+  }
+  if (act === 'reset-sizes') {
+    Object.assign(cfg.visuals, { iconSize: 'medium', graphicScale: 100, portraitSize: 'medium', belowPortraitSize: 'small', headingScale: 100, bodyScale: 100, smallTextScale: 100 });
+    markDirty(); go('icons');
+    toast('All sizes reset to default');
     return;
   }
   if (act === 'new-sec') { addSection(b.dataset.type); return; }
