@@ -47,6 +47,7 @@
       --muted: #a1a6b3;
       --radius: 16px;
       --glow: 32px;
+      --ic-scale: 0.85;
       --font-h: 'Plus Jakarta Sans', sans-serif;
       --font-b: 'Inter', sans-serif;
       --font-serif: 'Playfair Display', Georgia, serif;
@@ -290,6 +291,7 @@
     .hero-bio { color: var(--muted); max-width: 520px; font-size: 15.5px; line-height: 1.68; margin-bottom: 24px; }
     .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
+    .portrait-wrap { display: flex; flex-direction: column; align-items: center; justify-self: center; width: 100%; max-width: 310px; }
     .portrait-box { position: relative; width: 100%; max-width: 265px; aspect-ratio: 4 / 4.4; margin: 0 auto; justify-self: center; }
     .portrait-inner {
       width: 100%; height: 100%; border-radius: 22px; overflow: hidden; position: relative;
@@ -299,20 +301,25 @@
     .portrait-box:hover .portrait-inner { transform: translateY(-4px); }
     .portrait-inner img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .portrait-fallback { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--font-h); font-size: 46px; font-weight: 800; color: var(--primary); background: var(--p10); }
-    .p-badge {
-      position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
+    .p-badges-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 7px; margin-top: 14px; position: relative; z-index: 4; width: 100%;
+    }
+    .p-badges-bar.pos-bottom-corners { justify-content: space-between; margin-top: -10px; padding: 0 2px; }
+    body[data-template="obsidian-amber"] .p-badges-bar.pos-below,
+    body[data-template="octagon"] .p-badges-bar.pos-below,
+    body[data-template="nordic-slate"] .p-badges-bar.pos-below { margin-top: 22px; }
+    .p-badge, .p-years {
       background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
-      padding: 6px 14px; font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap;
-      box-shadow: 0 10px 24px rgba(0,0,0,.35); display: inline-flex; align-items: center; gap: 7px; z-index: 3;
+      padding: calc(5px * var(--ic-scale)) calc(12px * var(--ic-scale));
+      font-family: var(--mono); font-size: calc(12.5px * var(--ic-scale)); font-weight: 600;
+      line-height: 1.25; white-space: nowrap; color: var(--text);
+      box-shadow: 0 8px 20px rgba(0,0,0,.24);
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .p-badge i { color: var(--primary); }
-    .p-years {
-      position: absolute; top: 12px; right: -14px;
-      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
-      padding: 8px 12px; text-align: center; box-shadow: 0 10px 24px rgba(0,0,0,.35); z-index: 3;
-    }
-    .p-years b { display: block; font-family: var(--font-h); font-size: 18px; line-height: 1; color: var(--primary); }
-    .p-years small { display: block; font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 2px; }
+    .p-badge i, .p-years i { color: var(--primary); font-size: calc(12px * var(--ic-scale)); }
+    .p-years b { font-family: var(--font-h); font-size: calc(13px * var(--ic-scale)); font-weight: 800; color: var(--primary); }
+    .p-years span { color: var(--muted); font-weight: 600; }
 
     /* PURE GPU CSS MARQUEE (Zero 60fps JS loop, zero layout thrashing) */
     .marquee { border-block: 1px solid var(--border); background: var(--bg2); overflow: hidden; padding: 14px 0; }
@@ -326,7 +333,7 @@
 
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
     .stat-card { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
-    .stat-ic { width: 34px; height: 34px; border-radius: 9px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: 14px; margin-bottom: 4px; }
+    .stat-ic { width: calc(34px * var(--ic-scale)); height: calc(34px * var(--ic-scale)); border-radius: 9px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: calc(14px * var(--ic-scale)); margin-bottom: 4px; }
     .stat-val { font-family: var(--font-h); font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.05; }
     .stat-val b { color: var(--primary); }
     .stat-lbl { font-size: 12.5px; color: var(--muted); font-weight: 500; }
@@ -344,7 +351,7 @@
     /* SERVICES & FLIP-NOTE SUPPORT */
     .srv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .srv-card { display: flex; flex-direction: column; position: relative; }
-    .srv-ic { width: 42px; height: 42px; border-radius: 11px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: 17px; margin-bottom: 14px; transition: background .3s, color .3s; }
+    .srv-ic { width: calc(42px * var(--ic-scale)); height: calc(42px * var(--ic-scale)); border-radius: 11px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: calc(17px * var(--ic-scale)); margin-bottom: 14px; transition: background .3s, color .3s; }
     .srv-card:hover .srv-ic { background: var(--primary); color: var(--btn-fg); }
     .srv-card h3 { font-size: 16.5px; margin-bottom: 8px; }
     .srv-card p { font-size: 13.8px; color: var(--muted); line-height: 1.6; flex: 1; }
@@ -418,7 +425,7 @@
     /* HIGHLIGHTS */
     .hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .hl-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .hl-ic { width: 38px; height: 38px; border-radius: 10px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: 15px; }
+    .hl-ic { width: calc(38px * var(--ic-scale)); height: calc(38px * var(--ic-scale)); border-radius: 10px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: calc(15px * var(--ic-scale)); }
     .hl-card .hl-num { font-family: var(--mono); font-size: 12px; color: var(--primary); font-weight: 700; }
     .hl-card h3 { font-size: 17px; margin-bottom: 8px; }
     .hl-card p { font-size: 13.8px; color: var(--muted); line-height: 1.62; }
@@ -509,7 +516,7 @@
     .c-list { display: grid; gap: 10px; }
     .c-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); transition: border-color .25s; }
     .c-row:hover { border-color: var(--p40); }
-    .c-ic { width: 38px; height: 38px; border-radius: 10px; background: var(--p10); color: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+    .c-ic { width: calc(38px * var(--ic-scale)); height: calc(38px * var(--ic-scale)); border-radius: 10px; background: var(--p10); color: var(--primary); display: grid; place-items: center; font-size: calc(15px * var(--ic-scale)); flex-shrink: 0; }
     .c-row small { display: block; font-size: 11px; color: var(--muted); }
     .c-row strong, .c-row a { font-size: 13.5px; font-weight: 600; word-break: break-word; }
     .cf-head { margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -662,6 +669,7 @@
     /* Midnight Horizon: derives hero background from standard CSS variables (zero color-mix) */
     body[data-template="midnight-horizon"] .hero { background: linear-gradient(180deg, var(--bg2-fade) 0%, var(--bg) 100%), radial-gradient(ellipse 80% 60% at 50% 25%, var(--p20), transparent 70%), var(--bg2); text-align: center; padding: 118px 0 74px; }
     body[data-template="midnight-horizon"] .hero-grid { grid-template-columns: 1fr; justify-items: center; gap: 20px; }
+    body[data-template="midnight-horizon"] .portrait-wrap { order: -1; max-width: 280px; }
     body[data-template="midnight-horizon"] .portrait-box { order: -1; max-width: 148px; aspect-ratio: 1 / 1; }
     body[data-template="midnight-horizon"] .portrait-inner { border-radius: 50%; border: 3px solid var(--p40); }
     body[data-template="midnight-horizon"] .hero-hello, body[data-template="midnight-horizon"] .hero-cta-row, body[data-template="midnight-horizon"] .hero-socials { justify-content: center; }
@@ -712,6 +720,7 @@
       body[data-template="cyber-wave"] .cw-right,
       body[data-template="crimson-poster"] .poster-stats { text-align: center; }
       body[data-template="crimson-poster"] .poster-stats { grid-template-columns: repeat(2, 1fr); }
+      .portrait-wrap { order: -1; }
       .portrait-box, body[data-template="obsidian-amber"] .portrait-box, body[data-template="octagon"] .portrait-box, body[data-template="nordic-slate"] .portrait-box { max-width: 185px; order: -1; }
       .hero-hello, .hero-cta-row, .hero-socials, body[data-template="cyber-wave"] .cw-right .hero-cta-row, body[data-template="cyber-wave"] .cw-right .hero-socials { justify-content: center; }
       .hero-bio { margin-inline: auto; }
@@ -984,6 +993,10 @@ function applyTheme() {
   r.setProperty('--btn-fg', hexLum(t.primary) > 165 ? '#0b0c10' : '#ffffff');
   r.setProperty('--radius', (t.radius ?? 16) + 'px');
   r.setProperty('--glow', (t.glow ?? 32) + 'px');
+  const untouchedTpls = ['gold-noir', 'cyber-wave', 'crimson-poster'];
+  const icSize = (CFG.icons && CFG.icons.size) || 'compact';
+  const icScale = untouchedTpls.includes(tpl) ? 1 : (icSize === 'large' ? 1.12 : icSize === 'normal' ? 1 : 0.85);
+  r.setProperty('--ic-scale', String(icScale));
 
   // Compute standard rgba() tokens in JS (100% Samsung Internet / older WebView compatible)
   r.setProperty('--p10', hexRgba(t.primary, 0.12));
@@ -1060,11 +1073,18 @@ function portraitHTML(p, showBadge) {
     ? `<svg class="oct-ring-svg" viewBox="0 0 200 200" aria-hidden="true"><polygon points="62,6 138,6 194,62 194,138 138,194 62,194 6,138 6,62" fill="none" stroke="var(--primary)" stroke-width="1.4" stroke-dasharray="6 6" opacity=".65"/></svg>` : '';
   const radSvg = tpl === 'nordic-slate'
     ? `<svg class="radial-svg" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="106" fill="none" stroke="var(--primary)" stroke-width="1" stroke-dasharray="3 7"/><circle cx="120" cy="120" r="94" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="1 5"/></svg>` : '';
-  const yearsHTML = (showBadge && p.yearsExp)
-    ? `<div class="p-years"><b>${esc(p.yearsExp)}</b>${p.yearsLabel ? `<small>${esc(p.yearsLabel)}</small>` : ''}</div>` : '';
-  const badgeHTML = (showBadge && p.floatBadge)
-    ? `<div class="p-badge"><i class="fa-solid fa-award" aria-hidden="true"></i>${esc(p.floatBadge)}</div>` : '';
-  return `<div class="portrait-box rv" style="--d:.08s">${octSvg}${radSvg}<div class="portrait-inner">${media}</div>${yearsHTML}${badgeHTML}</div>`;
+  if (!showBadge) {
+    return `<div class="portrait-box rv" style="--d:.08s">${octSvg}${radSvg}<div class="portrait-inner">${media}</div></div>`;
+  }
+  const ic = (CFG && CFG.icons) || DEFAULTS.icons || {};
+  const pos = ic.badgePosition || 'below';
+  const yearsHTML = (pos !== 'hidden' && ic.showYearsBadge !== false && p.yearsExp)
+    ? `<div class="p-years"><i class="${esc(ico(ic.yearsIcon || 'fa-solid fa-briefcase'))}" aria-hidden="true"></i><b>${esc(p.yearsExp)}</b>${p.yearsLabel ? `<span>${esc(p.yearsLabel)}</span>` : ''}</div>` : '';
+  const badgeHTML = (pos !== 'hidden' && ic.showFloatBadge !== false && p.floatBadge)
+    ? `<div class="p-badge"><i class="${esc(ico(ic.floatIcon || 'fa-solid fa-award'))}" aria-hidden="true"></i><span>${esc(p.floatBadge)}</span></div>` : '';
+  const barHTML = (yearsHTML || badgeHTML)
+    ? `<div class="p-badges-bar pos-${pos === 'bottom-corners' ? 'bottom-corners' : 'below'}">${yearsHTML}${badgeHTML}</div>` : '';
+  return `<div class="portrait-wrap rv" style="--d:.08s"><div class="portrait-box">${octSvg}${radSvg}<div class="portrait-inner">${media}</div></div>${barHTML}</div>`;
 }
 
 function getNavEntries() {
@@ -1115,7 +1135,8 @@ function renderHeroHTML(tpl) {
   const heroSocHTML = showHeroSoc
     ? `<div class="hero-socials rv" style="--d:.16s">${socials.map(s => `<a class="soc-pill" style="--soc-c:${esc(s.color)}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.name)}"><i class="${esc(s.icon)}" aria-hidden="true"></i><span>${esc(s.name)}</span></a>`).join('')}</div>`
     : '';
-  const badgePill = p.badge ? `<div class="hero-badge rv"><i class="fa-solid fa-circle" aria-hidden="true"></i>${esc(p.badge)}</div><br>` : '';
+  const ic = (CFG && CFG.icons) || DEFAULTS.icons || {};
+  const badgePill = p.badge ? `<div class="hero-badge rv"><i class="${esc(ico(ic.heroBadgeIcon || 'fa-solid fa-circle'))}" aria-hidden="true"></i>${esc(p.badge)}</div><br>` : '';
   const btns = `<div class="hero-cta-row rv" style="--d:.12s">
     <a href="#contact" class="btn btn-primary mag"><span class="bfill"></span>${esc(CFG.nav.cta)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </div>${heroSocHTML}`;
@@ -1657,6 +1678,7 @@ function render() {
       const contactSocHTML = showContactSoc
         ? socials.map(s => `<a class="c-row" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><span class="c-ic" style="color:${esc(s.color)}"><i class="${esc(s.icon)}" aria-hidden="true"></i></span><div><small>${esc(s.name)}</small><strong>View ${esc(s.name)} Profile ↗</strong></div></a>`).join('')
         : '';
+      const ic = (CFG && CFG.icons) || DEFAULTS.icons || {};
       const telHref = normalizePhone(p.phone);
       const curveBg = isAlt ? 'var(--bg2)' : 'var(--bg)';
       const curveTop = lastSecWasAlt ? 'var(--bg2)' : 'var(--bg)';
@@ -1664,10 +1686,10 @@ function render() {
       <section class="sec ${isAlt ? 'alt' : ''}" id="contact"><div class="container">${secHead('contact', ++n)}
         <div class="contact-grid">
           <div class="c-list rv">
-            ${p.email ? `<a class="c-row" href="mailto:${esc(p.email)}"><span class="c-ic"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><div><small>Email</small><strong>${esc(p.email)}</strong></div></a>` : ''}
-            ${p.phone ? `<a class="c-row" href="tel:${esc(telHref || p.phone)}"><span class="c-ic"><i class="fa-solid fa-phone" aria-hidden="true"></i></span><div><small>Phone / WhatsApp</small><strong>${esc(p.phone)}</strong></div></a>` : ''}
+            ${p.email ? `<a class="c-row" href="mailto:${esc(p.email)}"><span class="c-ic"><i class="${esc(ico(ic.emailIcon || 'fa-solid fa-envelope'))}" aria-hidden="true"></i></span><div><small>Email</small><strong>${esc(p.email)}</strong></div></a>` : ''}
+            ${p.phone ? `<a class="c-row" href="tel:${esc(telHref || p.phone)}"><span class="c-ic"><i class="${esc(ico(ic.phoneIcon || 'fa-solid fa-phone'))}" aria-hidden="true"></i></span><div><small>Phone / WhatsApp</small><strong>${esc(p.phone)}</strong></div></a>` : ''}
             ${contactSocHTML}
-            ${p.location ? `<div class="c-row"><span class="c-ic"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><div><small>${esc(p.availability)}</small><strong>${esc(p.location)}</strong></div></div>` : ''}
+            ${p.location ? `<div class="c-row"><span class="c-ic"><i class="${esc(ico(ic.locationIcon || 'fa-solid fa-location-dot'))}" aria-hidden="true"></i></span><div><small>${esc(p.availability)}</small><strong>${esc(p.location)}</strong></div></div>` : ''}
           </div>
           <div class="card rv" style="--d:.06s">
             ${(c.formTitle || c.formSub) ? `<div class="cf-head">${c.formTitle ? `<h3>${esc(c.formTitle)}</h3>` : ''}${c.formSub ? `<p>${esc(c.formSub)}</p>` : ''}</div>` : ''}
