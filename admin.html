@@ -210,15 +210,20 @@
     .pb-name b{display:block;font-size:13.5px}
     .pb-name small{color:var(--mu);font-size:11.5px}
     .pb-nav{width:170px!important;padding:7px 10px!important;font-size:12.5px!important}
-    .pb-row .li-actions{width:140px;justify-content:flex-end}
+    .pb-row .li-actions{min-width:190px;width:auto;justify-content:flex-end;align-items:center;gap:6px}
     .pb-row.hid .pb-name b{text-decoration:line-through;color:var(--mu)}
+    .ic-group{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;margin-bottom:14px}
+    .ic-group:last-child{margin-bottom:0}
+    .ic-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .ic-group-head b{font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+    .ic-group-head b i{color:var(--a)}
     .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
     .tpl{padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:left;transition:.2s}
     .tpl:hover{border-color:var(--a);transform:translateY(-2px)}
     .tpl i{font-size:20px;color:var(--a);margin-bottom:8px;display:block}
     .tpl b{display:block;font-size:13.5px;margin-bottom:3px}
     .tpl small{color:var(--mu);font-size:12px;line-height:1.4;display:block}
-    @media(max-width:760px){.pb-nav{width:100%!important;order:5}}
+    @media(max-width:760px){.pb-nav{width:100%!important;order:5}.pb-row .li-actions{min-width:0;width:100%;justify-content:flex-end;order:6}}
 
     .photo-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
     .photo-prev{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;overflow:hidden;font-weight:900;font-size:30px;color:#fff;border:3px solid rgba(96,165,250,.5);flex-shrink:0}
@@ -616,7 +621,7 @@ const TEMPLATES = {
 };
 
 const PRESETS = THEME_PRESETS;
-const ICONS = ['fa-solid fa-briefcase','fa-solid fa-atom','fa-solid fa-book-quran','fa-solid fa-file-pen','fa-solid fa-laptop-file','fa-solid fa-graduation-cap','fa-solid fa-certificate','fa-solid fa-award','fa-solid fa-trophy','fa-solid fa-medal','fa-solid fa-star','fa-solid fa-chalkboard-user','fa-solid fa-school','fa-solid fa-flask','fa-solid fa-globe','fa-solid fa-compass','fa-solid fa-comments','fa-solid fa-user-graduate','fa-solid fa-folder-tree','fa-solid fa-headset','fa-solid fa-bullseye','fa-solid fa-rocket','fa-solid fa-lightbulb','fa-solid fa-square-root-variable','fa-solid fa-layer-group','fa-solid fa-microscope','fa-solid fa-pen-nib','fa-solid fa-chart-line','fa-solid fa-handshake','fa-solid fa-users','fa-solid fa-flag','fa-solid fa-wand-magic-sparkles','fa-solid fa-code','fa-solid fa-camera','fa-solid fa-video','fa-brands fa-amazon','fa-brands fa-linkedin-in','fa-brands fa-whatsapp','fa-brands fa-youtube'];
+const ICONS = ['fa-solid fa-briefcase','fa-solid fa-atom','fa-solid fa-book-quran','fa-solid fa-file-pen','fa-solid fa-laptop-file','fa-solid fa-graduation-cap','fa-solid fa-certificate','fa-solid fa-award','fa-solid fa-trophy','fa-solid fa-medal','fa-solid fa-star','fa-solid fa-chalkboard-user','fa-solid fa-school','fa-solid fa-flask','fa-solid fa-globe','fa-solid fa-compass','fa-solid fa-comments','fa-solid fa-user-graduate','fa-solid fa-folder-tree','fa-solid fa-headset','fa-solid fa-bullseye','fa-solid fa-rocket','fa-solid fa-lightbulb','fa-solid fa-square-root-variable','fa-solid fa-layer-group','fa-solid fa-microscope','fa-solid fa-pen-nib','fa-solid fa-chart-line','fa-solid fa-handshake','fa-solid fa-users','fa-solid fa-flag','fa-solid fa-wand-magic-sparkles','fa-solid fa-code','fa-solid fa-camera','fa-solid fa-video','fa-solid fa-circle','fa-solid fa-envelope','fa-solid fa-phone','fa-solid fa-location-dot','fa-brands fa-amazon','fa-brands fa-linkedin-in','fa-brands fa-whatsapp','fa-brands fa-youtube'];
 const BUILTIN_ICONS = { hero: 'fa-house', marquee: 'fa-arrows-left-right', stats: 'fa-chart-simple', about: 'fa-id-card', services: 'fa-briefcase', skills: 'fa-bars-progress', experience: 'fa-timeline', education: 'fa-graduation-cap', highlights: 'fa-star', social: 'fa-share-nodes', contact: 'fa-envelope' };
 const BUILTIN_PAGE = { hero: 'hero', marquee: 'hero', stats: 'stats', about: 'profile', services: 'services', skills: 'skills', experience: 'experience', education: 'education', highlights: 'highlights', social: 'socials', contact: 'settings' };
 
@@ -711,6 +716,7 @@ function ensureNewDefaults() {
   if (!cfg.animations) cfg.animations = {};
   if (!cfg.profile) cfg.profile = {};
   if (!cfg.profile.timezone) cfg.profile.timezone = 'Asia/Karachi';
+  cfg.icons = merge(clone(DEFAULTS.icons || {}), cfg.icons || {});
 }
 
 /* =========================================================
@@ -1059,6 +1065,7 @@ const PAGES = [
   { id: 'theme', i: 'fa-palette', l: 'Themes & Colors' },
   { id: 'animations', i: 'fa-wand-magic-sparkles', l: 'Motion & Speed' },
   { id: 'socials', i: 'fa-share-nodes', l: 'Social Media' },
+  { id: 'icons', i: 'fa-icons', l: 'Icons & Sections' },
   { g: 'System' },
   { id: 'settings', i: 'fa-sliders', l: 'Contact & SEO' },
   { id: 'backup', i: 'fa-box-archive', l: 'Backup & Restore' },
@@ -1222,7 +1229,7 @@ const VIEWS = {
         <span class="li-actions">
           <button class="btn icon sm" title="Move up" data-act="ord" data-dir="-1" data-id="${id}" ${i === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
           <button class="btn icon sm" title="Move down" data-act="ord" data-dir="1" data-id="${id}" ${i === ids.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
-          <button class="btn icon sm" title="Edit content" data-act="edit-sec" data-id="${id}"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn sm" title="Edit content" data-act="edit-sec" data-id="${id}"><i class="fa-solid fa-pen"></i> Edit</button>
           ${cs ? `<button class="btn icon sm danger" title="Delete section" data-act="del-sec" data-id="${id}"><i class="fa-solid fa-trash"></i></button>` : ''}
         </span></div>`;
     };
@@ -1231,7 +1238,7 @@ const VIEWS = {
         `<div class="pb-row fixed"><span class="li-num"><i class="fa-solid fa-lock" style="font-size:10px"></i></span><span class="pb-ic"><i class="fa-solid fa-house"></i></span><div class="pb-name"><b>Hero</b><small>Always first</small></div>
           <input class="inp pb-nav" data-p="sections.hero.nav" data-t="text" value="${esc(cfg.sections.hero.nav || '')}" placeholder="Menu label">
           <input type="checkbox" class="tgl" data-p="sections.hero.show" data-t="toggle" data-rr="1" ${cfg.sections.hero.show !== false ? 'checked' : ''}>
-          <span class="li-actions"><button class="btn icon sm" data-act="edit-sec" data-id="hero"><i class="fa-solid fa-pen"></i></button></span></div>` +
+          <span class="li-actions"><button class="btn sm" data-act="edit-sec" data-id="hero"><i class="fa-solid fa-pen"></i> Edit</button></span></div>` +
         ids.map(row).join('')) +
       panel('Add a New Section', 'fa-plus', 'Pick from 11 responsive layouts — all render live on your site',
         `<div class="tpl-grid">${Object.entries(CS_TYPES).map(([k, t]) => `<button class="tpl" data-act="new-sec" data-type="${k}"><i class="fa-solid ${t.icon}"></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>`, 'add-sec');
@@ -1306,6 +1313,79 @@ const VIEWS = {
         { p: 'sections.social.sub', l: 'Subtitle', full: true },
         { p: 'sections.social.maxItems', l: 'Posts shown before "Load more"', t: 'range', min: 3, max: 30, step: 3, full: true }])) +
       panel('Featured Posts & Uploads', 'fa-thumbtack', 'Pin any post to the Social Feed section.', listEditor('socials.posts', SCHEMA.posts, 'Add post'));
+  },
+
+  icons() {
+    ensureNewDefaults();
+    const iconGroup = (title, groupIcon, secId, arrPath, labelFn) => {
+      const arr = getPath(cfg, arrPath) || [];
+      if (!arr.length) return '';
+      return `<div class="ic-group">
+        <div class="ic-group-head">
+          <b><i class="fa-solid ${groupIcon}"></i> ${esc(title)} (${arr.length})</b>
+          <button class="btn sm" data-act="edit-sec" data-id="${esc(secId)}"><i class="fa-solid fa-pen"></i> Edit Section</button>
+        </div>
+        <div class="grid2">${arr.map((it, i) => {
+          const at = `data-a="${arrPath}" data-i="${i}" data-k="icon"`;
+          return wrap({ l: labelFn(it, i), t: 'icon' }, input(at, { t: 'icon' }, it.icon || ''), at, it.icon || '');
+        }).join('')}</div>
+      </div>`;
+    };
+
+    const customIconGroups = (cfg.customSections || []).map((cs, ci) => {
+      if (!['achievements', 'timeline'].includes(cs.type)) return '';
+      return iconGroup(`Custom · ${csName(cs)}`, (CS_TYPES[cs.type] || CS_TYPES.achievements).icon, cs.id, `customSections.${ci}.items`, (it, i) => it.title || `Item ${i + 1}`);
+    }).join('');
+
+    const ids = orderList(cfg);
+    const secRow = (id, i) => {
+      const ci = csIndex(id), cs = ci >= 0 ? cfg.customSections[ci] : null;
+      const name = cs ? csName(cs) : SECTION_LABELS[id];
+      const typeLabel = cs ? 'Custom · ' + (CS_TYPES[cs.type] || CS_TYPES.cards).name : 'Built-in section';
+      const showPath = cs ? `customSections.${ci}.show` : `sections.${id}.show`;
+      const visible = getPath(cfg, showPath) !== false;
+      return `<div class="pb-row ${cs ? 'custom' : ''} ${visible ? '' : 'hid'}">
+        <span class="li-num">${i + 1}</span>
+        <span class="pb-ic"><i class="fa-solid ${cs ? (CS_TYPES[cs.type] || CS_TYPES.cards).icon : BUILTIN_ICONS[id]}"></i></span>
+        <div class="pb-name"><b>${esc(name)}</b><small>${typeLabel}</small></div>
+        <input type="checkbox" class="tgl" title="Show / hide section" data-p="${showPath}" data-t="toggle" data-rr="1" ${visible ? 'checked' : ''}>
+        <span class="li-actions">
+          <button class="btn icon sm" title="Move up" data-act="ord" data-dir="-1" data-id="${id}" ${i === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
+          <button class="btn icon sm" title="Move down" data-act="ord" data-dir="1" data-id="${id}" ${i === ids.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
+          <button class="btn sm" title="Edit section" data-act="edit-sec" data-id="${id}"><i class="fa-solid fa-pen"></i> Edit</button>
+        </span></div>`;
+    };
+
+    return `<div class="note info"><i class="fa-solid fa-icons"></i> Control portrait badge placement, global icon scale, every icon across your site, and section order — all live-synced with Preview & Publish.</div>` +
+      panel('Portrait Badges & Global Icon Size', 'fa-sliders', 'Applies cleanly across portrait-badge templates without altering Gold Noir, Cyber Wave, or Crimson Poster',
+        fields([
+          { p: 'icons.showYearsBadge', l: 'Show "Years of Experience" badge', t: 'toggle' },
+          { p: 'icons.showFloatBadge', l: 'Show "Degree / Float" badge', t: 'toggle' },
+          { p: 'icons.badgePosition', l: 'Portrait Badge Position', t: 'select', opts: [['below', 'Below Portrait — Zero Face Overlap'], ['bottom-corners', 'Bottom Edge'], ['hidden', 'Hide Both']] },
+          { p: 'icons.size', l: 'Global Icon & Badge Size', t: 'select', opts: [['compact', 'Compact — Recommended'], ['normal', 'Normal'], ['large', 'Large']] },
+          { p: 'icons.heroBadgeIcon', l: 'Hero Status Badge icon', t: 'icon' },
+          { p: 'icons.yearsIcon', l: 'Experience Badge icon', t: 'icon' },
+          { p: 'icons.floatIcon', l: 'Degree / Float Badge icon', t: 'icon' },
+          { p: 'icons.emailIcon', l: 'Email icon', t: 'icon' },
+          { p: 'icons.phoneIcon', l: 'Phone icon', t: 'icon' },
+          { p: 'icons.locationIcon', l: 'Location icon', t: 'icon' }
+        ])) +
+      panel('All Website Icons Editor', 'fa-icons', 'Centralized icon manager grouped by section — pick any Font Awesome icon class with live preview',
+        iconGroup('Stats Icons', 'fa-chart-simple', 'stats', 'stats', (x, i) => x.label || `Stat ${i + 1}`) +
+        iconGroup('Services Icons', 'fa-briefcase', 'services', 'services', (x, i) => x.title || `Service ${i + 1}`) +
+        iconGroup('Experience Icons', 'fa-timeline', 'experience', 'experience', (x, i) => x.role || `Role ${i + 1}`) +
+        iconGroup('Certifications Icons', 'fa-certificate', 'education', 'certifications', (x, i) => x.title || `Certification ${i + 1}`) +
+        iconGroup('Highlights Icons', 'fa-star', 'highlights', 'highlights', (x, i) => x.title || `Highlight ${i + 1}`) +
+        customIconGroups) +
+      panel('Section Order & Direct Edit Manager', 'fa-layer-group', 'Reorder sections, toggle visibility, or jump straight into editing any section',
+        `<div class="pb-row fixed">
+          <span class="li-num"><i class="fa-solid fa-lock" style="font-size:10px"></i></span>
+          <span class="pb-ic"><i class="fa-solid fa-house"></i></span>
+          <div class="pb-name"><b>Hero</b><small>Always first</small></div>
+          <input type="checkbox" class="tgl" title="Show / hide Hero" data-p="sections.hero.show" data-t="toggle" data-rr="1" ${cfg.sections.hero.show !== false ? 'checked' : ''}>
+          <span class="li-actions"><button class="btn sm" data-act="edit-sec" data-id="hero"><i class="fa-solid fa-pen"></i> Edit</button></span>
+        </div>` +
+        ids.map(secRow).join(''));
   },
 
   theme() {
@@ -1597,7 +1677,7 @@ $('#content').addEventListener('click', e => {
   if (act === 'ord') {
     const o = orderList(cfg), i = o.indexOf(b.dataset.id), j = i + (+b.dataset.dir);
     if (j < 0 || j >= o.length) return;
-    [o[i], o[j]] = [o[j], o[i]]; cfg.order = o; markDirty(); go('builder'); return;
+    [o[i], o[j]] = [o[j], o[i]]; cfg.order = o; markDirty(); go(page); return;
   }
   if (act === 'del-sec') {
     const i = csIndex(b.dataset.id); if (i < 0) return;
